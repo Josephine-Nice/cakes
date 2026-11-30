@@ -175,5 +175,11 @@
       "Val (matcha chocolat blanc)": 1,
       "Audrey (rose framboise)": 1
     }
+  },
+  {
+    "date": "2026-11-30",
+    "cakes": {
+      "Audrey (rose framboise)": 1
+    }
   }
 ]

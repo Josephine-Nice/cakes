@@ -236,5 +236,12 @@
       "Mel (marbré chocolat)": 1,
       "Audrey (rose framboise)": 1
     }
+  },
+  {
+    "date": "2026-12-10",
+    "cakes": {
+      "Mel (marbré chocolat)": 2,
+      "Audrey (rose framboise)": 1
+    }
   }
 ]

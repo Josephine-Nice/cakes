@@ -42,7 +42,7 @@ DLC_PAR_SAVEUR = {"Audrey (rose framboise)": 3, "Val (matcha chocolat blanc)": 3
 
 def dlc(saveur):
     return DLC_PAR_SAVEUR.get(saveur, DLC_JOURS)
-SEMAINES_HISTORIQUE = 4      # nb de semaines regardees pour la prevision
+SEMAINES_HISTORIQUE = 3      # nb de semaines regardees pour la prevision
 MARGE = 1.10                 # +10 % de securite
 SEUIL_ARRONDI = 0.3          # un cake de plus des que la fraction depasse 30 %
 MANQUE_MIN_PARTS = 1         # soir calme (sous la cible) : un cake de plus des qu'il manque au moins 1 part
@@ -59,6 +59,9 @@ SAVEURS = {
     "Val (matcha chocolat blanc)": "Val",
     "Audrey (rose framboise)": "Audrey",
 }
+# Saveurs en pause (ex. l'hiver) : plus de prevision ni de production. Pour les reprendre, les retirer d'ici.
+SAVEURS_EN_PAUSE = {"Audrey (rose framboise)"}
+SAVEURS_ACTIVES = [s for s in SAVEURS if s not in SAVEURS_EN_PAUSE]
 JOURS_FR = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 SQUARE_URL = "https://connect.squareup.com/v2"
 
@@ -153,7 +156,8 @@ def prevoir(ventes, cible: date):
     if not passes:
         sys.exit(f"Pas d'historique de ventes pour un {JOURS_FR[cible.weekday()]}.")
     poids = range(1, len(passes) + 1)   # les semaines recentes comptent plus
-    attendu = {s: sum(w * ventes[d].get(s, 0) for w, d in zip(poids, passes)) / sum(poids) * MARGE
+    attendu = {s: 0.0 if s in SAVEURS_EN_PAUSE else
+               sum(w * ventes[d].get(s, 0) for w, d in zip(poids, passes)) / sum(poids) * MARGE
                for s in SAVEURS}
     return attendu, len(passes)
 
@@ -415,7 +419,7 @@ def envoyer(texte):
 def generer_html(ventes, plan, stock, aujourdhui: date, chemin, comptages=None):
     """Ecrit une page HTML : plan de production, stock estime et detail des calculs."""
     from html import escape as e
-    court = {s: s.split(" ")[0] for s in SAVEURS}
+    court = {s: s.split(" ")[0] + (" (en pause)" if s in SAVEURS_EN_PAUSE else "") for s in SAVEURS}
     jfr = lambda d: f"{JOURS_FR[d.weekday()][:3]}. {d:%d/%m}"
 
     # 1) plan de production
@@ -486,13 +490,13 @@ def generer_html(ventes, plan, stock, aujourdhui: date, chemin, comptages=None):
     if p0["coupes"]:
         corps0 += (f"<p class='warn'>Plafond de {CAKES_MAX_PAR_JOUR} cakes atteint : "
                    f"{p0['coupes']} cake(s) non produit(s).</p>")
-    nb_cpt = sum(1 for s_ in SAVEURS
+    nb_cpt = sum(1 for s_ in SAVEURS_ACTIVES
                  if (c_ := dernier_comptage(comptages or {}, s_, aujourdhui)) and c_[0] == aujourdhui)
-    if nb_cpt == len(SAVEURS):
+    if nb_cpt == len(SAVEURS_ACTIVES):
         etat = (f"<div class='etat ok'><div class='etat-titre'>✔ Vous pouvez produire</div>"
-                f"<div class='etat-sous'>Stock du jour saisi ({nb_cpt}/{len(SAVEURS)} saveurs).</div></div>")
+                f"<div class='etat-sous'>Stock du jour saisi ({nb_cpt}/{len(SAVEURS_ACTIVES)} saveurs).</div></div>")
     else:
-        saisi = (f"Stock du jour saisi pour {nb_cpt}/{len(SAVEURS)} saveurs seulement."
+        saisi = (f"Stock du jour saisi pour {nb_cpt}/{len(SAVEURS_ACTIVES)} saveurs seulement."
                  if nb_cpt else "Stock du jour pas encore saisi.")
         etat = (f"<div class='etat attente'><div class='etat-titre'>✋ Vous ne pouvez pas encore produire</div>"
                 f"<div class='etat-sous'>{saisi} Les quantités ci-dessous sont provisoires : "

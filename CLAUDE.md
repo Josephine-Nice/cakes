@@ -33,10 +33,14 @@ Deux applis pour la production des cakes du Café Joséphine (Nice) :
 ## Règles métier (réglages en haut de `production_cakes.py`)
 
 - 5 saveurs : Mel (marbré chocolat), Celia (citron), Elisa (carrot cake), Val (matcha chocolat blanc), Audrey (rose framboise).
+- Saveurs en pause (`SAVEURS_EN_PAUSE`) : ni prévision ni production, et la page de Paula passe au vert sans elles.
+  Audrey est en pause depuis le 13/12/2026 (hiver, peu de ventes). Le formulaire demande toujours les 5 saveurs : saisir 0 pour Audrey.
+  À la reprise, ses ventes des semaines de pause seront à zéro : la prévision partira trop bas, prévoir un coup de pouce.
 - 11 parts par cake. Paula produit du lundi au vendredi (prise de poste à 17h30), au maximum 6 cakes par jour,
   5 visés (4 le vendredi pour préparer le week-end et le lundi). Le café est ouvert du lundi au samedi.
 - Un cake produit le jour J se vend de J+1 à J+4 (J+3 pour Audrey et Val).
-- Prévision : les mêmes jours de semaine sur les 4 dernières semaines, +10 %.
+- Prévision : les mêmes jours de semaine sur les 3 dernières semaines (la plus récente compte le plus), +10 %.
+  Passé de 4 à 3 semaines le 13/12/2026, à la demande de Jean-Charles.
 - Arrondi : un cake de plus si le manque dépasse 30 % d'un cake. Mais les soirs calmes (sous la cible de 5, ou 4 le vendredi),
   dès qu'il manque au moins 1 part, on fait un cake (ajouté après la rupture citron/carotte du 04/11/2026).
 
